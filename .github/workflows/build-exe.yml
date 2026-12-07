@@ -1,0 +1,23 @@
+name: build-exe
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore icon
+        run: python restore-icon.py
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build x64
+        run: msbuild atsmini-bridge.vcxproj /p:Configuration=Release /p:Platform=x64 /m
+      - name: Build Win32
+        run: msbuild atsmini-bridge.vcxproj /p:Configuration=Release /p:Platform=Win32 /p:TargetName=atsmini-bridge-1-win32 /m
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atsmini-bridge-1
+          path: |
+            bin/x64/Release/atsmini-bridge-1.exe
+            bin/Win32/Release/atsmini-bridge-1-win32.exe
